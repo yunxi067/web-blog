@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itzhihao.demo.mapper.SpaceApplyMapper">
+
+    <resultMap id="applyMap" type="com.itzhihao.demo.model.SpaceExpandApply">
+        <id property="applyId" column="apply_id"/>
+        <result property="sid" column="sid"/>
+        <result property="uid" column="uid"/>
+        <result property="downloadCount" column="download_count"/>
+        <result property="currentSize" column="current_size"/>
+        <result property="applySize" column="apply_size"/>
+        <result property="reason" column="reason"/>
+        <result property="status" column="status"/>
+        <result property="reviewerId" column="reviewer_id"/>
+        <result property="reviewRemark" column="review_remark"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="reviewedAt" column="reviewed_at"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.itzhihao.demo.model.SpaceExpandApply" useGeneratedKeys="true" keyProperty="applyId">
+        INSERT INTO space_expand_apply
+        (sid, uid, download_count, current_size, apply_size, reason, status)
+        VALUES (#{sid}, #{uid}, #{downloadCount}, #{currentSize}, #{applySize}, #{reason}, #{status})
+    </insert>
+
+    <select id="listByUser" parameterType="long" resultMap="applyMap">
+        SELECT * FROM space_expand_apply
+        WHERE uid = #{uid}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="listAll" resultMap="applyMap">
+        SELECT * FROM space_expand_apply
+        <if test="status != null and status != ''">
+            WHERE status = #{status}
+        </if>
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findById" parameterType="long" resultMap="applyMap">
+        SELECT * FROM space_expand_apply WHERE apply_id = #{applyId}
+    </select>
+
+    <update id="updateAuditInfo" parameterType="com.itzhihao.demo.model.SpaceExpandApply">
+        UPDATE space_expand_apply
+        SET status = #{status},
+            reviewer_id = #{reviewerId},
+            review_remark = #{reviewRemark},
+            reviewed_at = #{reviewedAt}
+        WHERE apply_id = #{applyId}
+    </update>
+
+</mapper>
+
+

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itzhihao.demo.mapper.NotificationMapper">
+
+    <resultMap id="notificationMap" type="com.itzhihao.demo.model.Notification">
+        <id property="id" column="id"/>
+        <result property="uid" column="uid"/>
+        <result property="type" column="type"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="read" column="is_read"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.itzhihao.demo.model.Notification" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notification (uid, type, title, content, is_read)
+        VALUES (#{uid}, #{type}, #{title}, #{content}, #{read})
+    </insert>
+
+    <select id="listByUser" parameterType="long" resultMap="notificationMap">
+        SELECT * FROM notification WHERE uid = #{uid} ORDER BY created_at DESC
+    </select>
+
+    <select id="countUnread" parameterType="long" resultType="int">
+        SELECT COUNT(*) FROM notification WHERE uid = #{uid} AND is_read = 0
+    </select>
+
+    <update id="markRead">
+        UPDATE notification SET is_read = 1 WHERE id = #{id} AND uid = #{uid}
+    </update>
+
+    <update id="markAllRead">
+        UPDATE notification SET is_read = 1 WHERE uid = #{uid}
+    </update>
+
+</mapper>
+
+

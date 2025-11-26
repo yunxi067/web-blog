@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itzhihao.demo.mapper.FileMapper">
+
+    <resultMap id="fileMap" type="com.itzhihao.demo.model.SpaceFile">
+        <id property="fid" column="fid"/>
+        <result property="sid" column="sid"/>
+        <result property="uid" column="uid"/>
+        <result property="fileName" column="file_name"/>
+        <result property="storedName" column="stored_name"/>
+        <result property="fileType" column="file_type"/>
+        <result property="category" column="category"/>
+        <result property="subCategory" column="sub_category"/>
+        <result property="filePath" column="file_path"/>
+        <result property="fileSize" column="file_size"/>
+        <result property="downloadCount" column="download_count"/>
+        <result property="status" column="status"/>
+        <result property="publicVisible" column="is_public"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <insert id="insertFile" parameterType="com.itzhihao.demo.model.SpaceFile" useGeneratedKeys="true" keyProperty="fid">
+        INSERT INTO space_file
+        (sid, uid, file_name, stored_name, file_type, category, sub_category, file_path, file_size, download_count, status, is_public)
+        VALUES (#{sid}, #{uid}, #{fileName}, #{storedName}, #{fileType}, #{category}, #{subCategory},
+                #{filePath}, #{fileSize}, #{downloadCount}, #{status}, #{publicVisible})
+    </insert>
+
+    <select id="findById" parameterType="long" resultMap="fileMap">
+        SELECT * FROM space_file WHERE fid = #{fid}
+    </select>
+
+    <select id="listBySpace" resultMap="fileMap">
+        SELECT * FROM space_file
+        WHERE sid = #{sid}
+        <if test="category != null and category != ''">
+            AND category = #{category}
+        </if>
+        <if test="subCategory != null and subCategory != ''">
+            AND sub_category = #{subCategory}
+        </if>
+        AND status != 'DELETED'
+        ORDER BY created_at DESC
+    </select>
+
+    <update id="updateStatus">
+        UPDATE space_file
+        SET status = #{status}
+        WHERE fid = #{fid}
+    </update>
+
+    <update id="updateCategories">
+        UPDATE space_file
+        SET category = #{category}, sub_category = #{subCategory}
+        WHERE fid = #{fid}
+    </update>
+
+    <update id="updateFileName">
+        UPDATE space_file
+        SET file_name = #{fileName}
+        WHERE fid = #{fid}
+    </update>
+
+    <update id="incrementDownloadCount">
+        UPDATE space_file
+        SET download_count = download_count + 1
+        WHERE fid = #{fid}
+    </update>
+
+    <select id="listAll" resultMap="fileMap">
+        SELECT * FROM space_file
+        WHERE status != 'DELETED'
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="listPublicByType" resultMap="fileMap">
+        SELECT * FROM space_file
+        WHERE status = 'NORMAL'
+          AND is_public = 1
+          AND file_type LIKE CONCAT(#{typePrefix}, '%')
+        ORDER BY created_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="listPublicBySpace" resultMap="fileMap">
+        SELECT * FROM space_file
+        WHERE sid = #{sid}
+          AND status = 'NORMAL'
+          AND is_public = 1
+        ORDER BY created_at DESC
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <select id="listAllPublicFiles" resultMap="fileMap">
+        SELECT sf.* FROM space_file sf
+        INNER JOIN user_space us ON sf.sid = us.sid
+        WHERE sf.status = 'NORMAL'
+          AND sf.is_public = 1
+          AND us.status = 'ACTIVE'
+        ORDER BY sf.created_at DESC
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+</mapper>
+
+
+

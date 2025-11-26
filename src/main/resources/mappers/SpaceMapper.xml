@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itzhihao.demo.mapper.SpaceMapper">
+
+    <resultMap id="spaceMap" type="com.itzhihao.demo.model.UserSpace">
+        <id property="sid" column="sid"/>
+        <result property="uid" column="uid"/>
+        <result property="sname" column="sname"/>
+        <result property="path" column="path"/>
+        <result property="sizeTotal" column="size_total"/>
+        <result property="sizeUsed" column="size_used"/>
+        <result property="status" column="status"/>
+        <result property="visitCount" column="visit_count"/>
+        <result property="downloadTotal" column="download_total"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <insert id="insertSpace" parameterType="com.itzhihao.demo.model.UserSpace" useGeneratedKeys="true" keyProperty="sid">
+        INSERT INTO user_space (uid, sname, path, size_total, size_used, status, visit_count, download_total)
+        VALUES (#{uid}, #{sname}, #{path}, #{sizeTotal}, #{sizeUsed}, #{status}, #{visitCount}, #{downloadTotal})
+    </insert>
+
+    <select id="findByUserId" parameterType="long" resultMap="spaceMap">
+        SELECT * FROM user_space WHERE uid = #{uid}
+    </select>
+
+    <select id="findById" parameterType="long" resultMap="spaceMap">
+        SELECT * FROM user_space WHERE sid = #{sid}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE user_space
+        SET status = #{status}
+        WHERE sid = #{sid}
+    </update>
+
+    <update id="updateSizeUsed">
+        UPDATE user_space
+        SET size_used = #{sizeUsed}
+        WHERE sid = #{sid}
+    </update>
+
+    <update id="updateSizeTotal">
+        UPDATE user_space
+        SET size_total = #{sizeTotal}
+        WHERE sid = #{sid}
+    </update>
+
+    <update id="increaseDownloadTotal">
+        UPDATE user_space
+        SET download_total = download_total + #{delta}
+        WHERE sid = #{sid}
+    </update>
+
+    <update id="increaseVisitCount">
+        UPDATE user_space
+        SET visit_count = visit_count + #{delta}
+        WHERE sid = #{sid}
+    </update>
+
+    <select id="listAllSpaces" resultMap="spaceMap">
+        SELECT * FROM user_space ORDER BY created_at DESC
+    </select>
+
+    <select id="listTopSpaces" resultMap="spaceMap">
+        SELECT * FROM user_space
+        ORDER BY (download_total * 2 + visit_count) DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>
+
+
